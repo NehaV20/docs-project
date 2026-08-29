@@ -1,0 +1,13 @@
+# Python / mkdocs
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.cache/
+
+# mkdocs build output
+site/
+
+# OS
+Thumbs.db
+.DS_Store

@@ -1,0 +1,26 @@
+site_name: NIFTY Options Strategy
+site_description: Docs for the NIFTY options backtesting project and its strategies
+site_author: Neha
+repo_url: ""
+
+docs_dir: docs
+
+nav:
+  - Home: index.md
+  - About the Project: project-overview.md
+  - Strategies:
+      - Overview: strategies/index.md
+      - V1 — StrategyCalculate: strategies/v1.md
+      - V2 — StrategyCalculateV2: strategies/v2.md
+      - V3 — StrategyCalculateV3: strategies/v3.md
+      - V4 — StrategyCalculateV4: strategies/v4.md
+  - Getting Started:
+    - Running a Backtest: getting-started.md
+    - QX.FinLib API Reference: qx-finlib-api.md
+
+theme:
+  name: readthedocs
+
+markdown_extensions:
+  - tables
+  - admonition
