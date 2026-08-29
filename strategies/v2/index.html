@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" >
+<head>
+    <meta charset="utf-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="author" content="Neha" />
+      <link rel="shortcut icon" href="../../img/favicon.ico" />
+    <title>V2 — StrategyCalculateV2 - NIFTY Options Strategy</title>
+    <link rel="stylesheet" href="../../css/theme.css" />
+    <link rel="stylesheet" href="../../css/theme_extra.css" />
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/github.min.css" />
+    
+      <script>
+        // Current page data
+        var mkdocs_page_name = "V2 \u2014 StrategyCalculateV2";
+        var mkdocs_page_input_path = "strategies\\v2.md";
+        var mkdocs_page_url = null;
+      </script>
+    
+    <!--[if lt IE 9]>
+      <script src="../../js/html5shiv.min.js"></script>
+    <![endif]-->
+      <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/highlight.min.js"></script>
+      <script>hljs.highlightAll();</script> 
+</head>
+
+<body class="wy-body-for-nav" role="document">
+
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side stickynav">
+    <div class="wy-side-scroll">
+      <div class="wy-side-nav-search">
+          <a href="../.." class="icon icon-home"> NIFTY Options Strategy
+        </a><div role="search">
+  <form id ="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+      <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" title="Type search term here" />
+  </form>
+</div>
+      </div>
+
+      <div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../..">Home</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../../project-overview/">About the Project</a>
+                </li>
+              </ul>
+              <p class="caption"><span class="caption-text">Strategies</span></p>
+              <ul class="current">
+                  <li class="toctree-l1"><a class="reference internal" href="../">Overview</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../v1/">V1 — StrategyCalculate</a>
+                  </li>
+                  <li class="toctree-l1 current"><a class="reference internal current" href="#">V2 — StrategyCalculateV2</a>
+    <ul class="current">
+    <li class="toctree-l2"><a class="reference internal" href="#the-one-change-from-v1">The one change from V1</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#sell-put-bullish-day">Sell put — bullish day</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#sell-call-bearish-day">Sell call — bearish day</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#managed-exit-and-trailing">Managed exit and trailing</a>
+    </li>
+    </ul>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../v3/">V3 — StrategyCalculateV3</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../v4/">V4 — StrategyCalculateV4</a>
+                  </li>
+              </ul>
+              <p class="caption"><span class="caption-text">Getting Started</span></p>
+              <ul>
+                  <li class="toctree-l1"><a class="reference internal" href="../../getting-started/">Running a Backtest</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../qx-finlib-api/">QX.FinLib API Reference</a>
+                  </li>
+              </ul>
+      </div>
+    </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap">
+      <nav class="wy-nav-top" role="navigation" aria-label="Mobile navigation menu">
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../..">NIFTY Options Strategy</a>
+        
+      </nav>
+      <div class="wy-nav-content">
+        <div class="rst-content"><div role="navigation" aria-label="breadcrumbs navigation">
+  <ul class="wy-breadcrumbs">
+    <li><a href="../.." class="icon icon-home" aria-label="Docs"></a></li>
+          <li class="breadcrumb-item">Strategies</li>
+      <li class="breadcrumb-item active">V2 — StrategyCalculateV2</li>
+    <li class="wy-breadcrumbs-aside">
+    </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+            <div class="section" itemprop="articleBody">
+              
+                <h1 id="v2-strategycalculatev2">V2 — StrategyCalculateV2</h1>
+<p><code>StrategyCalculateV2.cs</code> is V1's exact trade — the same 3-minute Heikin-Ashi candles, the
+same indicators, the same direction bias, the same entry steps and the same trailing. The
+whole difference is one rule added to the entry gate: <strong>after the first trade of the day,
+you may only re-enter if the previous position trailed its stop at least once.</strong></p>
+<h2 id="the-one-change-from-v1">The one change from V1</h2>
+<p>An entry is allowed on any bar that satisfies all of these:</p>
+<table>
+<thead>
+<tr>
+<th>Condition</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Time between 09:15 and 15:14</td>
+<td>the usual entry window</td>
+</tr>
+<tr>
+<td>No position currently open</td>
+<td>one trade at a time</td>
+</tr>
+<tr>
+<td>No trade taken yet today <strong>or</strong> the last position trailed its stop</td>
+<td>the new rule</td>
+</tr>
+</tbody>
+</table>
+<p>The trail flag is written the moment a trail fires and cleared on every fresh entry, so
+each new position has to <em>earn</em> its right to a re-entry. If the first trade simply hits
+its stop without ever trailing, the day is done — no second chance. If it trails at least
+once before it exits (or before the 15:20 square-off), the setup reloads and the day can
+trade again.</p>
+<h2 id="sell-put-bullish-day">Sell put — bullish day</h2>
+<table>
+<thead>
+<tr>
+<th>Step</th>
+<th>Condition</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><strong>Green</strong> candle with <strong>BB upper inside its body</strong></td>
+<td>Set put bias (first time only); day becomes <strong>bullish</strong> (<code>_dayDirection = 1</code>)</td>
+</tr>
+<tr>
+<td>2</td>
+<td>After bias, a <strong>red</strong> candle with <strong>BB lower inside its body</strong></td>
+<td>Store that candle's <strong>low</strong> (keep updating with each such red until a green appears)</td>
+</tr>
+<tr>
+<td>3</td>
+<td>After bias and a stored red low, a <strong>green</strong> candle</td>
+<td><strong>Sell the ATM put</strong>; stop = <code>min(BB lower, stored red low)</code>; clear the stored low</td>
+</tr>
+</tbody>
+</table>
+<h2 id="sell-call-bearish-day">Sell call — bearish day</h2>
+<table>
+<thead>
+<tr>
+<th>Step</th>
+<th>Condition</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><strong>Red</strong> candle with <strong>BB lower inside its body</strong></td>
+<td>Set call bias (first time only); day becomes <strong>bearish</strong> (<code>_dayDirection = -1</code>)</td>
+</tr>
+<tr>
+<td>2</td>
+<td>After bias, a <strong>green</strong> candle with <strong>BB upper inside its body</strong></td>
+<td>Store that candle's <strong>high</strong> (keep updating with each such green until a red appears)</td>
+</tr>
+<tr>
+<td>3</td>
+<td>After bias and a stored green high, a <strong>red</strong> candle</td>
+<td><strong>Sell the ATM call</strong>; stop = <code>max(BB upper, stored green high)</code>; clear the stored high</td>
+</tr>
+</tbody>
+</table>
+<h2 id="managed-exit-and-trailing">Managed exit and trailing</h2>
+<p>Same order as V1, exit checked before trail so a same-bar trail can't mask a stop:</p>
+<ul>
+<li><strong>Put:</strong> exit when the bar's range straddles the stop (<code>High &gt;= SL</code> <strong>and</strong> <code>Low &lt;= SL</code>,
+  i.e. price has traded down into it). Otherwise, a green candle with the BB upper in its
+  body and a low above the current SL → trail the stop up to that candle's low.</li>
+<li><strong>Call:</strong> exit when <code>High &gt;= SL</code>. Otherwise, a red candle with the BB lower in its body
+  and a high below the current SL → trail the stop down to that candle's high.</li>
+</ul>
+<p>Every trail also sets <code>_wasTrailing</code>, which is what re-opens the entry door for the day.</p>
+<p>Everything else — the straddle-average logging, the one-position constraint, the 15:20
+square-off and the day reset — is identical to V1.</p>
+              
+            </div>
+          </div><footer>
+    <div class="rst-footer-buttons" role="navigation" aria-label="Footer Navigation">
+        <a href="../v1/" class="btn btn-neutral float-left" title="V1 — StrategyCalculate"><span class="icon icon-circle-arrow-left"></span> Previous</a>
+        <a href="../v3/" class="btn btn-neutral float-right" title="V3 — StrategyCalculateV3">Next <span class="icon icon-circle-arrow-right"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <!-- Copyright etc -->
+  </div>
+
+  Built with <a href="https://www.mkdocs.org/">MkDocs</a> using a <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a> provided by <a href="https://readthedocs.org">Read the Docs</a>.
+</footer>
+          
+        </div>
+      </div>
+
+    </section>
+
+  </div>
+
+  <div class="rst-versions" role="note" aria-label="Versions">
+  <span class="rst-current-version" data-toggle="rst-current-version">
+    
+    
+      <span><a href="../v1/" style="color: #fcfcfc">&laquo; Previous</a></span>
+    
+    
+      <span><a href="../v3/" style="color: #fcfcfc">Next &raquo;</a></span>
+    
+  </span>
+</div>
+    <script src="../../js/jquery-3.6.0.min.js"></script>
+    <script>var base_url = "../..";</script>
+    <script src="../../js/theme_extra.js"></script>
+    <script src="../../js/theme.js"></script>
+      <script src="../../search/main.js"></script>
+    <script>
+        jQuery(function () {
+            SphinxRtdTheme.Navigation.enable(true);
+        });
+    </script>
+
+</body>
+</html>

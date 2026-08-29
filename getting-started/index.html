@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" >
+<head>
+    <meta charset="utf-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="author" content="Neha" />
+      <link rel="shortcut icon" href="../img/favicon.ico" />
+    <title>Running a Backtest - NIFTY Options Strategy</title>
+    <link rel="stylesheet" href="../css/theme.css" />
+    <link rel="stylesheet" href="../css/theme_extra.css" />
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/github.min.css" />
+    
+      <script>
+        // Current page data
+        var mkdocs_page_name = "Running a Backtest";
+        var mkdocs_page_input_path = "getting-started.md";
+        var mkdocs_page_url = null;
+      </script>
+    
+    <!--[if lt IE 9]>
+      <script src="../js/html5shiv.min.js"></script>
+    <![endif]-->
+      <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/highlight.min.js"></script>
+      <script>hljs.highlightAll();</script> 
+</head>
+
+<body class="wy-body-for-nav" role="document">
+
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side stickynav">
+    <div class="wy-side-scroll">
+      <div class="wy-side-nav-search">
+          <a href=".." class="icon icon-home"> NIFTY Options Strategy
+        </a><div role="search">
+  <form id ="rtd-search-form" class="wy-form" action="../search.html" method="get">
+      <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" title="Type search term here" />
+  </form>
+</div>
+      </div>
+
+      <div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="..">Home</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../project-overview/">About the Project</a>
+                </li>
+              </ul>
+              <p class="caption"><span class="caption-text">Strategies</span></p>
+              <ul>
+                  <li class="toctree-l1"><a class="reference internal" href="../strategies/">Overview</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../strategies/v1/">V1 — StrategyCalculate</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../strategies/v2/">V2 — StrategyCalculateV2</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../strategies/v3/">V3 — StrategyCalculateV3</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../strategies/v4/">V4 — StrategyCalculateV4</a>
+                  </li>
+              </ul>
+              <p class="caption"><span class="caption-text">Getting Started</span></p>
+              <ul class="current">
+                  <li class="toctree-l1 current"><a class="reference internal current" href="#">Running a Backtest</a>
+    <ul class="current">
+    <li class="toctree-l2"><a class="reference internal" href="#what-this-is">What this is</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#where-the-data-comes-from">Where the data comes from</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#the-five-steps">The five steps</a>
+        <ul>
+    <li class="toctree-l3"><a class="reference internal" href="#1-pick-the-strategy">1. Pick the strategy</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#2-build">2. Build</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#3-clear-the-way">3. Clear the way</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#4-run">4. Run</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#5-read-the-outputs">5. Read the outputs</a>
+    </li>
+        </ul>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#where-things-live">Where things live</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#building-the-docs-yourself">Building the docs yourself</a>
+    </li>
+    </ul>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../qx-finlib-api/">QX.FinLib API Reference</a>
+                  </li>
+              </ul>
+      </div>
+    </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap">
+      <nav class="wy-nav-top" role="navigation" aria-label="Mobile navigation menu">
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="..">NIFTY Options Strategy</a>
+        
+      </nav>
+      <div class="wy-nav-content">
+        <div class="rst-content"><div role="navigation" aria-label="breadcrumbs navigation">
+  <ul class="wy-breadcrumbs">
+    <li><a href=".." class="icon icon-home" aria-label="Docs"></a></li>
+          <li class="breadcrumb-item">Getting Started</li>
+      <li class="breadcrumb-item active">Running a Backtest</li>
+    <li class="wy-breadcrumbs-aside">
+    </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+            <div class="section" itemprop="articleBody">
+              
+                <h1 id="getting-started-running-your-first-backtest">Getting Started — running your first backtest</h1>
+<p>This is the short version. It tells you how to build the thing, run a backtest, and read
+what came out. If you'd rather understand the design than operate it, go through
+<a href="../project-overview/">How this project works</a> after this.</p>
+<h2 id="what-this-is">What this is</h2>
+<p>A .NET Framework 4.7.2 console app. It replays historical NIFTY option data bar by bar,
+applies one strategy's rules to those bars, simulates the trades, and writes them to CSV.
+Nothing clever lives here on our side — the engine (<code>TSOptionsBTExecutor</code>), the strategy
+base class and the indicators all come from the referenced QX.FinLib.dll. What we write is
+the data layer, the strategies, and the main program that runs one of them. Before writing
+a strategy, read the <a href="../qx-finlib-api/">QX.FinLib API Reference</a> — it covers every member
+the strategies use (orders, P&amp;L/MTM, bars, indicators) and closes with a skeleton you can
+copy.</p>
+<h2 id="where-the-data-comes-from">Where the data comes from</h2>
+<p>All market data comes from <strong>Blitz's price API</strong> — a plain HTTP service on an internal
+server. The base URL sits in <code>BacktestingProgram.cs</code>:</p>
+<pre><code class="language-csharp">string apiBaseURL = &quot;http://182.70.127.254:91&quot;;
+</code></pre>
+<p>The data layer (<code>OptionDataAccessorX2API.cs</code>) talks to two endpoints:</p>
+<table>
+<thead>
+<tr>
+<th>Endpoint</th>
+<th>Returns</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>GET {baseURL}/getinstruments?symbol=nifty</code></td>
+<td>The available option instruments (NIFTY / BANKNIFTY / SENSEX / CRUDE).</td>
+</tr>
+<tr>
+<td><code>GET {baseURL}/getnsedatastream?...</code></td>
+<td>OHLCV rows for options / spot / futures, plus India VIX for spot.</td>
+</tr>
+</tbody>
+</table>
+<p>The accessor turns the CSV rows into <code>TimeDataSeries</code> at whatever bar compression the
+strategy asks for (1/3/15-min etc.) and bar type (normal or <strong>Heikin-Ashi</strong>), and caches
+the instrument names in a local SQLite file (<code>instrument.db</code>) so reruns skip the network
+call.</p>
+<div class="admonition tip">
+<p class="admonition-title">Tip</p>
+<p>The data accessors are the only code that touches the network. If the API server ever
+moves, the only change is the <code>apiBaseURL</code> above.</p>
+</div>
+<h2 id="the-five-steps">The five steps</h2>
+<h3 id="1-pick-the-strategy">1. Pick the strategy</h3>
+<p>Open <code>BacktestingProgram.cs</code> and change <strong>line 64</strong>:</p>
+<pre><code class="language-csharp">StrategyBase strategyBase = new StrategyCalculateV3();
+</code></pre>
+<p>Swap the class on that line to test something else, e.g. <code>new StrategyCalculateV2();</code>. Each
+strategy class lives in a file named after it — the ones we currently track are on the
+<a href="../strategies/">Strategies</a> page.</p>
+<h3 id="2-build">2. Build</h3>
+<pre><code class="language-powershell">&amp; &quot;C:\Program Files\Microsoft Visual Studio\18\Community\MSBuild\Current\Bin\MSBuild.exe&quot; `
+  &quot;C:\QuantXpress\BackTesting\BackTestingProjectForKanulSir\BackTestingProject.csproj&quot; `
+  /t:Build /p:Configuration=Debug
+</code></pre>
+<p>Expect <code>Build succeeded. 0 Error(s)</code>.</p>
+<h3 id="3-clear-the-way">3. Clear the way</h3>
+<p>A previous run keeps the exe and the result CSVs locked, and that aborts the next run with
+an <code>IOException</code>. So kill the leftover process and remove the old CSVs first:</p>
+<pre><code class="language-powershell">taskkill /F /IM BackTestingProject.exe
+Remove-Item .\OptionsCloseTradeDetails*.csv, .\OptionsBTSummary_*.csv, .\OptionsCloseTradeDetailsByDay.csv -Force
+</code></pre>
+<div class="admonition warning">
+<p class="admonition-title">Warning</p>
+<p>Don't touch <code>bin/Debug/Cache/</code>. Those are the downloaded historical candles — delete
+them and the next run re-downloads everything, which is slow.</p>
+</div>
+<h3 id="4-run">4. Run</h3>
+<pre><code class="language-powershell">cd C:\QuantXpress\BackTesting\BackTestingProjectForKanulSir\bin\Debug
+.\BackTestingProject.exe
+</code></pre>
+<p>The console prints the equity curve and, at the end, the portfolio statistics — win %,
+profit factor, max drawdown and the rest.</p>
+<h3 id="5-read-the-outputs">5. Read the outputs</h3>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Contents</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>OptionsCloseTradeDetails.csv</code></td>
+<td>One row per closed trade: instrument, entry/exit timestamps, prices, P&amp;L.</td>
+</tr>
+<tr>
+<td><code>OptionsCloseTradeDetailsByDay.csv</code></td>
+<td>Total P&amp;L per trading day.</td>
+</tr>
+<tr>
+<td><code>OptionsBTSummary_*.csv</code></td>
+<td>The engine's full run summary (Net, Win%, PF, Max DD, per-trade list).</td>
+</tr>
+</tbody>
+</table>
+<h2 id="where-things-live">Where things live</h2>
+<ul>
+<li>Strategy project: <code>C:\QuantXpress\BackTesting\BackTestingProjectForKanulSir</code> — the
+  folder still carries the old name; the code, <code>.csproj</code> and <code>.sln</code> inside it are already
+  the trimmed <code>BackTestingProject</code>. The actual folder rename is waiting on Visual Studio
+  closing.</li>
+<li>Docs (this MkDocs project): <code>C:\QuantXpress\BackTesting\docs-project</code></li>
+</ul>
+<h2 id="building-the-docs-yourself">Building the docs yourself</h2>
+<pre><code class="language-powershell">cd C:\QuantXpress\BackTesting\docs-project
+pip install -r requirements.txt
+mkdocs serve
+# open http://127.0.0.1:8000
+</code></pre>
+<p>The strategy write-ups live in <code>docs/strategies/</code>, one file per strategy.</p>
+              
+            </div>
+          </div><footer>
+    <div class="rst-footer-buttons" role="navigation" aria-label="Footer Navigation">
+        <a href="../strategies/v4/" class="btn btn-neutral float-left" title="V4 — StrategyCalculateV4"><span class="icon icon-circle-arrow-left"></span> Previous</a>
+        <a href="../qx-finlib-api/" class="btn btn-neutral float-right" title="QX.FinLib API Reference">Next <span class="icon icon-circle-arrow-right"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <!-- Copyright etc -->
+  </div>
+
+  Built with <a href="https://www.mkdocs.org/">MkDocs</a> using a <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a> provided by <a href="https://readthedocs.org">Read the Docs</a>.
+</footer>
+          
+        </div>
+      </div>
+
+    </section>
+
+  </div>
+
+  <div class="rst-versions" role="note" aria-label="Versions">
+  <span class="rst-current-version" data-toggle="rst-current-version">
+    
+    
+      <span><a href="../strategies/v4/" style="color: #fcfcfc">&laquo; Previous</a></span>
+    
+    
+      <span><a href="../qx-finlib-api/" style="color: #fcfcfc">Next &raquo;</a></span>
+    
+  </span>
+</div>
+    <script src="../js/jquery-3.6.0.min.js"></script>
+    <script>var base_url = "..";</script>
+    <script src="../js/theme_extra.js"></script>
+    <script src="../js/theme.js"></script>
+      <script src="../search/main.js"></script>
+    <script>
+        jQuery(function () {
+            SphinxRtdTheme.Navigation.enable(true);
+        });
+    </script>
+
+</body>
+</html>

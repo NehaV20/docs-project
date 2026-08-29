@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" >
+<head>
+    <meta charset="utf-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="author" content="Neha" />
+      <link rel="shortcut icon" href="../img/favicon.ico" />
+    <title>About the Project - NIFTY Options Strategy</title>
+    <link rel="stylesheet" href="../css/theme.css" />
+    <link rel="stylesheet" href="../css/theme_extra.css" />
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/github.min.css" />
+    
+      <script>
+        // Current page data
+        var mkdocs_page_name = "About the Project";
+        var mkdocs_page_input_path = "project-overview.md";
+        var mkdocs_page_url = null;
+      </script>
+    
+    <!--[if lt IE 9]>
+      <script src="../js/html5shiv.min.js"></script>
+    <![endif]-->
+      <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/highlight.min.js"></script>
+      <script>hljs.highlightAll();</script> 
+</head>
+
+<body class="wy-body-for-nav" role="document">
+
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side stickynav">
+    <div class="wy-side-scroll">
+      <div class="wy-side-nav-search">
+          <a href=".." class="icon icon-home"> NIFTY Options Strategy
+        </a><div role="search">
+  <form id ="rtd-search-form" class="wy-form" action="../search.html" method="get">
+      <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" title="Type search term here" />
+  </form>
+</div>
+      </div>
+
+      <div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="..">Home</a>
+                </li>
+              </ul>
+              <ul class="current">
+                <li class="toctree-l1 current"><a class="reference internal current" href="#">About the Project</a>
+    <ul class="current">
+    <li class="toctree-l2"><a class="reference internal" href="#what-a-run-looks-like">What a run looks like</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#the-main-program">The main program</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#the-data-layer">The data layer</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#the-engine">The engine</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#writing-a-strategy">Writing a strategy</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#output-files">Output files</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#everything-else-in-the-folder">Everything else in the folder</a>
+    </li>
+    </ul>
+                </li>
+              </ul>
+              <p class="caption"><span class="caption-text">Strategies</span></p>
+              <ul>
+                  <li class="toctree-l1"><a class="reference internal" href="../strategies/">Overview</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../strategies/v1/">V1 — StrategyCalculate</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../strategies/v2/">V2 — StrategyCalculateV2</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../strategies/v3/">V3 — StrategyCalculateV3</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../strategies/v4/">V4 — StrategyCalculateV4</a>
+                  </li>
+              </ul>
+              <p class="caption"><span class="caption-text">Getting Started</span></p>
+              <ul>
+                  <li class="toctree-l1"><a class="reference internal" href="../getting-started/">Running a Backtest</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../qx-finlib-api/">QX.FinLib API Reference</a>
+                  </li>
+              </ul>
+      </div>
+    </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap">
+      <nav class="wy-nav-top" role="navigation" aria-label="Mobile navigation menu">
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="..">NIFTY Options Strategy</a>
+        
+      </nav>
+      <div class="wy-nav-content">
+        <div class="rst-content"><div role="navigation" aria-label="breadcrumbs navigation">
+  <ul class="wy-breadcrumbs">
+    <li><a href=".." class="icon icon-home" aria-label="Docs"></a></li>
+      <li class="breadcrumb-item active">About the Project</li>
+    <li class="wy-breadcrumbs-aside">
+    </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+            <div class="section" itemprop="articleBody">
+              
+                <h1 id="how-this-project-works">How this project works</h1>
+<p>This is a .NET Framework 4.7.2 console backtester for intraday NIFTY index options. It
+replays historical 1-minute bars in order, applies one strategy's entry and exit rules bar
+by bar, simulates the option trades, and writes the trades, the equity curve and the
+statistics to CSV.</p>
+<p>Nearly all of the machinery comes from Blitz's QX.FinLib library — the executor
+(<code>TSOptionsBTExecutor</code>), <code>StrategyBase</code>, the indicators and even the bar series itself live
+in a referenced DLL. What's in this repository is the part we write ourselves: the data
+layer, the strategies, and the small main program that glues them together.</p>
+<h2 id="what-a-run-looks-like">What a run looks like</h2>
+<pre><code>BacktestingProgram.Main
+        │  (symbol, lot 65, strike gap 50, date window, strategy to run)
+        ▼
+OptionDataAccessorX2API ──► price API (/getinstruments, /getnsedatastream)
+        │                     option / spot / future / VIX OHLCV
+        ▼
+   instrument.db (SQLite) ◄── caches the instrument list so repeats are fast
+        │
+TSOptionsBTExecutor  (external QX.FinLib)
+        │  walks each underlying bar inside the date window
+        ▼  calls StrategyBase.ProcessStrategy() on every bar
+[ StrategyCalculateV3 (or any strategy) ]
+        │  reads indicators, then OptionCommandAccessor places orders
+        ▼
+  close trade details / equity curve / portfolio statistics
+        ▼
+   OptionsCloseTradeDetails*.csv + OptionsBTSummary_*.csv outputs
+</code></pre>
+<p>In plain terms, the run has five stages:</p>
+<ol>
+<li><code>Main</code> calls <code>BackTesting("CM")</code> with the instrument, the date window and the strategy.</li>
+<li>The data accessor fetches the instrument list and OHLCV rows from the price API and
+   caches the instrument names in a local SQLite file (<code>instrument.db</code>), so later runs
+   don't hit the network again.</li>
+<li>The executor walks the data bar by bar, calling <code>ProcessStrategy()</code> on the strategy for
+   every bar.</li>
+<li>The strategy reads its indicators and places orders through <code>OptionCommandAccessor</code>.</li>
+<li>At the end the executor returns the closed trades, the equity curve and the portfolio
+   statistics, and the program writes them out to CSV.</li>
+</ol>
+<h2 id="the-main-program">The main program</h2>
+<p>The single entry point is <code>BacktestingProgram.Main</code> → <code>BackTesting("CM")</code>. The details
+that matter sit near the top of that method:</p>
+<ul>
+<li>Instrument: <strong>NIFTY</strong> (CM segment) / <strong>NIFTY-I</strong> (FO), lot size 65, strike gap 50,
+  1-minute base data.</li>
+<li>Backtest window: <strong>1 Aug 09:15 → 25 Aug 15:30, 2026</strong>.</li>
+<li>Data: <code>OptionDataAccessorX2API(apiBaseURL, cache on, 1-min)</code>.</li>
+<li>Strategy: <code>new StrategyCalculateV3()</code> on line 64 — swap this line to test another.</li>
+<li>Executor settings: ₹50,000 starting capital, no pyramiding, one position per instrument
+  at a time, orders filled at the current bar's close, stop checks on the bar's high/low.</li>
+</ul>
+<p>The historical data itself is served by Blitz's price API — <code>http://182.70.127.254:91</code>.</p>
+<h2 id="the-data-layer">The data layer</h2>
+<p>Strategies and the engine only ever talk to an <code>IOptionDataAccessor</code>. A few implementations
+have come and gone; each was one step of the same evolution:</p>
+<table>
+<thead>
+<tr>
+<th>Class</th>
+<th>What it is</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>OptionDataAccessorImplAPI</code></td>
+<td>Baseline — HTTP API + SQL DB, handles SENSEX/BSE.</td>
+</tr>
+<tr>
+<td><code>OptionDataAccessorImplAPIBYME</code></td>
+<td>Same, but feeds <strong>Open Interest</strong> into the underlying bars.</td>
+</tr>
+<tr>
+<td><code>OptionDataAccessorImplAPIX1</code></td>
+<td>Reads the option list from a local <code>instrument.txt</code> and caches underlying data across date ranges.</td>
+</tr>
+<tr>
+<td><code>OptionDataAccessorX2API</code></td>
+<td><strong>The one in use.</strong> HTTP API + SQLite <code>instrument.db</code> cache, plus India VIX, futures and spot.</td>
+</tr>
+</tbody>
+</table>
+<p>Whoever it is, the accessor does the same four jobs:</p>
+<ol>
+<li>Fetches the instrument list from <code>/getinstruments</code> and caches the names in SQLite so a
+   rerun is fast.</li>
+<li>Downloads OHLCV from <code>/getnsedatastream</code> for options (with expiry/volume/OI), spot,
+   futures and India VIX.</li>
+<li>Packs the 1-minute rows into a <code>TimeDataSeries</code> at whatever compression the strategy
+   asks for, as normal candles or <strong>Heikin-Ashi</strong>.</li>
+<li>Exposes the helpers strategies use: <code>GetIndiaVIXTimeDataSeries</code>,
+   <code>GetFutureTimeDataSeries</code>, <code>GetAvailableTradingDates</code>.</li>
+</ol>
+<h2 id="the-engine">The engine</h2>
+<p>The executor drives the whole test. It manages the strategy lifecycle — <code>Initialize()</code>,
+<code>OnStateChanged()</code> for setup, then <code>ProcessStrategy()</code> once per bar — hands the strategy
+the <code>OptionCommandAccessor</code> it trades through, applies the run settings (capital,
+pyramiding, fill timing, SL trigger), marks every open position to market each bar, and at
+the end produces the closed-trade list, equity curve and portfolio statistics.</p>
+<h2 id="writing-a-strategy">Writing a strategy</h2>
+<p>Every one of our strategies is built the same way. If you wanted to add another, you'd:</p>
+<ol>
+<li>Subclass the external <code>StrategyBase</code>.</li>
+<li>Register it with <code>[StrategyAttribute("{GUID}", "InternalName", "Display Name",
+   "Author")]</code>. To give it tunable inputs, add <code>[Parameter(...)]</code> to a field.</li>
+<li>In <code>OnStateChanged()</code>, create the bar series with <code>AddTimeDataSeries</code> and build the
+   indicators you need with <code>GetIndicator</code> (BB, Supertrend, LR, …).</li>
+<li>Override <code>ProcessStrategy()</code> — called once per underlying bar. <code>TimeDataSeries[CurrentIndex]</code>
+   is the current bar and <code>TimeNum(CurrentIndex)</code> its HHmmss.</li>
+<li>Trade through <code>OptionCommandAccessor</code> — EnterLong/ShortAtMarket, GoFlatAtMarket,
+   choosing strikes with <code>GetOption</code>, <code>GetATMOptionPair</code>, <code>GetStrangleOptionPair</code>, premium
+   filters and so on.</li>
+<li>Get out by stop-loss, target, reversal, or the end-of-day <strong>15:20 square-off</strong>.</li>
+</ol>
+<p>All strategies share the same engine, so their results are directly comparable. The
+tracked family is written up on the <a href="../strategies/">Strategies</a> page.</p>
+<h2 id="output-files">Output files</h2>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Contents</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>OptionsCloseTradeDetails.csv</code></td>
+<td>One row per closed trade: instrument, entry/exit timestamps, prices, P&amp;L.</td>
+</tr>
+<tr>
+<td><code>OptionsCloseTradeDetailsByDay.csv</code></td>
+<td>Total P&amp;L per trading day.</td>
+</tr>
+<tr>
+<td><code>OptionsBTSummary_*.csv</code></td>
+<td>The engine's own run summary.</td>
+</tr>
+<tr>
+<td>Console log</td>
+<td>Equity curve + portfolio statistics (trades, win %, profit factor, max drawdown).</td>
+</tr>
+</tbody>
+</table>
+<h2 id="everything-else-in-the-folder">Everything else in the folder</h2>
+<p>Not every <code>.cs</code> file is a trading strategy. A fair number are tools for checking data or
+the plumbing:</p>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Role</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>GenCache.cs</code>, <code>TestX1.cs</code></td>
+<td>Data/cache checks — exercise the ATM and strangle access calls to prove the option data is complete.</td>
+</tr>
+<tr>
+<td><code>DataTest.cs</code></td>
+<td>Order-flow smoke test — shorts a straddle and squares it off immediately.</td>
+</tr>
+<tr>
+<td><code>QXTestData.cs</code></td>
+<td>Sandbox that evaluates a strategy expression/condition JSON and logs pass/fail without real trades.</td>
+</tr>
+<tr>
+<td><code>VixCalculation.cs</code>, <code>PivotOnly.cs</code>, <code>CPRandPCRAtATM.cs</code>, <code>MultipleIndicatorStrategy.cs</code>, <code>FetchingData.cs</code></td>
+<td>Study/logging tools — print VIX, pivots, PCR/CPR, indicator values or ATM data, never trade.</td>
+</tr>
+<tr>
+<td><code>Stocks_Program.cs</code>, <code>ProgramTS.cs</code></td>
+<td>Completely <strong>commented-out</strong> alternative entry points (CSV stock harness, parameter sweep).</td>
+</tr>
+<tr>
+<td><code>BacktestAnalytics.cs</code>, <code>TestResult.cs</code></td>
+<td>Analytics helpers that turn executor output into JSON reports.</td>
+</tr>
+<tr>
+<td><code>BreakReversalStrategy.cs</code></td>
+<td>A fully <strong>commented-out</strong> 3-candle long-side momentum strategy.</td>
+</tr>
+</tbody>
+</table>
+              
+            </div>
+          </div><footer>
+    <div class="rst-footer-buttons" role="navigation" aria-label="Footer Navigation">
+        <a href=".." class="btn btn-neutral float-left" title="Home"><span class="icon icon-circle-arrow-left"></span> Previous</a>
+        <a href="../strategies/" class="btn btn-neutral float-right" title="Overview">Next <span class="icon icon-circle-arrow-right"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <!-- Copyright etc -->
+  </div>
+
+  Built with <a href="https://www.mkdocs.org/">MkDocs</a> using a <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a> provided by <a href="https://readthedocs.org">Read the Docs</a>.
+</footer>
+          
+        </div>
+      </div>
+
+    </section>
+
+  </div>
+
+  <div class="rst-versions" role="note" aria-label="Versions">
+  <span class="rst-current-version" data-toggle="rst-current-version">
+    
+    
+      <span><a href=".." style="color: #fcfcfc">&laquo; Previous</a></span>
+    
+    
+      <span><a href="../strategies/" style="color: #fcfcfc">Next &raquo;</a></span>
+    
+  </span>
+</div>
+    <script src="../js/jquery-3.6.0.min.js"></script>
+    <script>var base_url = "..";</script>
+    <script src="../js/theme_extra.js"></script>
+    <script src="../js/theme.js"></script>
+      <script src="../search/main.js"></script>
+    <script>
+        jQuery(function () {
+            SphinxRtdTheme.Navigation.enable(true);
+        });
+    </script>
+
+</body>
+</html>

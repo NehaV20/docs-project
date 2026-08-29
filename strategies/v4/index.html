@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" >
+<head>
+    <meta charset="utf-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="author" content="Neha" />
+      <link rel="shortcut icon" href="../../img/favicon.ico" />
+    <title>V4 — StrategyCalculateV4 - NIFTY Options Strategy</title>
+    <link rel="stylesheet" href="../../css/theme.css" />
+    <link rel="stylesheet" href="../../css/theme_extra.css" />
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/github.min.css" />
+    
+      <script>
+        // Current page data
+        var mkdocs_page_name = "V4 \u2014 StrategyCalculateV4";
+        var mkdocs_page_input_path = "strategies\\v4.md";
+        var mkdocs_page_url = null;
+      </script>
+    
+    <!--[if lt IE 9]>
+      <script src="../../js/html5shiv.min.js"></script>
+    <![endif]-->
+      <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/highlight.min.js"></script>
+      <script>hljs.highlightAll();</script> 
+</head>
+
+<body class="wy-body-for-nav" role="document">
+
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side stickynav">
+    <div class="wy-side-scroll">
+      <div class="wy-side-nav-search">
+          <a href="../.." class="icon icon-home"> NIFTY Options Strategy
+        </a><div role="search">
+  <form id ="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+      <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" title="Type search term here" />
+  </form>
+</div>
+      </div>
+
+      <div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../..">Home</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../../project-overview/">About the Project</a>
+                </li>
+              </ul>
+              <p class="caption"><span class="caption-text">Strategies</span></p>
+              <ul class="current">
+                  <li class="toctree-l1"><a class="reference internal" href="../">Overview</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../v1/">V1 — StrategyCalculate</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../v2/">V2 — StrategyCalculateV2</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../v3/">V3 — StrategyCalculateV3</a>
+                  </li>
+                  <li class="toctree-l1 current"><a class="reference internal current" href="#">V4 — StrategyCalculateV4</a>
+    <ul class="current">
+    <li class="toctree-l2"><a class="reference internal" href="#v2-flows-kept">V2 flows kept</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#standalone-entry-signals-fire-on-any-bar-any-direction">Standalone entry signals (fire on any bar, any direction)</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#better-price-re-entry">Better-price re-entry</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#extension-re-entry">Extension re-entry</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#profit-target-and-exit-management">Profit target and exit management</a>
+    </li>
+    </ul>
+                  </li>
+              </ul>
+              <p class="caption"><span class="caption-text">Getting Started</span></p>
+              <ul>
+                  <li class="toctree-l1"><a class="reference internal" href="../../getting-started/">Running a Backtest</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../qx-finlib-api/">QX.FinLib API Reference</a>
+                  </li>
+              </ul>
+      </div>
+    </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap">
+      <nav class="wy-nav-top" role="navigation" aria-label="Mobile navigation menu">
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../..">NIFTY Options Strategy</a>
+        
+      </nav>
+      <div class="wy-nav-content">
+        <div class="rst-content"><div role="navigation" aria-label="breadcrumbs navigation">
+  <ul class="wy-breadcrumbs">
+    <li><a href="../.." class="icon icon-home" aria-label="Docs"></a></li>
+          <li class="breadcrumb-item">Strategies</li>
+      <li class="breadcrumb-item active">V4 — StrategyCalculateV4</li>
+    <li class="wy-breadcrumbs-aside">
+    </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+            <div class="section" itemprop="articleBody">
+              
+                <h1 id="v4-strategycalculatev4">V4 — StrategyCalculateV4</h1>
+<p><code>StrategyCalculateV4.cs</code> builds on V2. It keeps the same base — 3-minute Heikin-Ashi
+candles, Bollinger Bands (20, 2σ), Supertrend (ATR 10, ×2), Linear Regression channel (20,
+2σ), the straddle-average logger, one position at a time, entry only between 09:15 and
+15:14, re-entry only after a trail, and a 15:20 square-off — plus the V2-looking sell-put
+and sell-call day flows. What V4 adds is a set of <strong>standalone entry signals</strong> that can fire
+on any bar regardless of the day direction, a <strong>re-entry only at a better price</strong>, an
+<strong>extension re-entry</strong> after a trailing stop, and a <strong>2R profit target</strong> on top of the
+normal trail.</p>
+<h2 id="v2-flows-kept">V2 flows kept</h2>
+<ul>
+<li><strong>Sell put — bullish day:</strong> green candle with BB upper inside its body sets the put bias
+  (day = bullish); a later red candle with BB lower in its body stores its low; a green
+  candle then sells the ATM put. Stop = <code>min(BB lower, stored red low)</code>.</li>
+<li><strong>Sell call — bearish day:</strong> red candle with BB lower in its body sets the call bias
+  (day = bearish); entries then come from the V4 conditions below rather than V2's
+  store-high step.</li>
+</ul>
+<h2 id="standalone-entry-signals-fire-on-any-bar-any-direction">Standalone entry signals (fire on any bar, any direction)</h2>
+<p>Each signal runs independently and opens the side shown. All of them require the usual
+entry gate (time window, flat, and a fresh day or a prior trail), and a re-entry of the
+same leg must be at a <strong>better price</strong> than the last one (an entry of a short call needs a
+close above the last call-entry price; a short put needs a close below the last put price).</p>
+<table>
+<thead>
+<tr>
+<th>Signal</th>
+<th>Side</th>
+<th>Trigger</th>
+<th>Stop (SL)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>C1</td>
+<td>short call</td>
+<td>bar high touches BB upper <strong>and</strong> (no upper wick <strong>or</strong> low below Supertrend)</td>
+<td><code>bar high + buffer</code></td>
+</tr>
+<tr>
+<td>C2</td>
+<td>short call</td>
+<td>since the signal no bar touched the Supertrend; the first <strong>red</strong> bar after a green bar whose close is above the Linear Regression line</td>
+<td><code>bar high + buffer</code></td>
+</tr>
+<tr>
+<td>C3</td>
+<td>short call</td>
+<td>close below BB lower, last band touch was the upper, and BB middle just turned from up to down</td>
+<td><code>bar high + buffer</code></td>
+</tr>
+<tr>
+<td>C4</td>
+<td>short call</td>
+<td>bar touches BB lower <strong>and</strong> the Supertrend flips on the same bar</td>
+<td><code>bar high + buffer</code></td>
+</tr>
+<tr>
+<td>C5</td>
+<td>short call</td>
+<td>Supertrend flips <strong>and</strong> the bar touches BB lower, with the last band touch being the upper</td>
+<td><code>BB upper</code></td>
+</tr>
+<tr>
+<td>C6</td>
+<td>short call</td>
+<td>C5's setup <strong>plus</strong> no upper wick, rising volume, and BB middle ticking down</td>
+<td><code>BB upper</code></td>
+</tr>
+<tr>
+<td>C7</td>
+<td>short call</td>
+<td>close below BB lower, no upper wick, close below the prior close, volume over 2× the prior bar, BB expanding</td>
+<td><code>bar high + buffer</code></td>
+</tr>
+<tr>
+<td>C8</td>
+<td><strong>sell put</strong></td>
+<td>Supertrend flips, bar touches BB upper, prior bar's low touched BB lower, volume up, BB middle ticking up</td>
+<td><code>min(prior low, BB lower)</code></td>
+</tr>
+<tr>
+<td>C9</td>
+<td>short call</td>
+<td>BB middle down, close below BB middle, and the bar touches BB upper</td>
+<td><code>bar high + buffer</code></td>
+</tr>
+<tr>
+<td>C14</td>
+<td>short call</td>
+<td>last band touch was the upper, Supertrend flips, and the bar's high is above BB middle</td>
+<td><code>bar high</code></td>
+</tr>
+</tbody>
+</table>
+<p>Notes:</p>
+<ul>
+<li>C5 and C6 are mutually exclusive on the same bar (C6 is the stricter form; when C6 is true
+  C5 is suppressed).</li>
+<li>C14 runs a dedicated trail: once in, its stop ratchets to each bar's high whenever the bar
+  touches BB lower.</li>
+</ul>
+<p>The condition pictures below mark the bars where each signal fires:</p>
+<table>
+<thead>
+<tr>
+<th>Signal</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>C1</td>
+<td><img alt="C1" src="../../assets/C1.png" /></td>
+</tr>
+<tr>
+<td>C2</td>
+<td><img alt="C2" src="../../assets/C2.png" /></td>
+</tr>
+<tr>
+<td>C5</td>
+<td><img alt="C5 setup (1)" src="../../assets/C5%281%29.png" /> <img alt="C5 setup (2)" src="../../assets/C5%282%29.png" /></td>
+</tr>
+<tr>
+<td>C6</td>
+<td><img alt="C6" src="../../assets/C6.png" /></td>
+</tr>
+<tr>
+<td>C7</td>
+<td><img alt="C7" src="../../assets/C7.png" /></td>
+</tr>
+<tr>
+<td>C8</td>
+<td><img alt="C8" src="../../assets/C8.png" /></td>
+</tr>
+<tr>
+<td>C9</td>
+<td><img alt="C9" src="../../assets/C9.png" /></td>
+</tr>
+</tbody>
+</table>
+<h2 id="better-price-re-entry">Better-price re-entry</h2>
+<p>Records the underlying close at every call entry and every put entry. A later entry of the
+same leg is only allowed if it would come in at a better price than the last one — a short
+call needs a higher close, a short put needs a lower close. This stops the strategy from
+piling into the same side repeatedly at worsening levels.</p>
+<h2 id="extension-re-entry">Extension re-entry</h2>
+<p>After a short call has been stopped out <strong>from a trailing stop</strong> (not a fresh stop), the
+day arms an extension hunt. It waits for a bar that touches BB lower, remembers that bar's
+low and high, then re-enters short the moment a later bar closes below that low. Stop is the
+remembered bar's high, and the position then trails to each bar's high.</p>
+<h2 id="profit-target-and-exit-management">Profit target and exit management</h2>
+<p>On top of the V2-style trails, each position also has a <strong>2R target</strong>:</p>
+<ul>
+<li><code>R</code> is an estimate of the premium risked to the stop: the underlying distance to the stop
+  scaled by an estimated premium-per-index-point (<code>ProfitTargetDeltaEstimate</code>).</li>
+<li>Target premium = entry premium − <code>ProfitTargetMultiplier</code> × R (default 2R = <code>2.0 × R</code>).</li>
+<li>The position exits when the held premium falls to or below that target. If the target is
+  reached first it wins; otherwise the normal stop/trail rules and the 15:20 square-off
+  apply.</li>
+</ul>
+              
+            </div>
+          </div><footer>
+    <div class="rst-footer-buttons" role="navigation" aria-label="Footer Navigation">
+        <a href="../v3/" class="btn btn-neutral float-left" title="V3 — StrategyCalculateV3"><span class="icon icon-circle-arrow-left"></span> Previous</a>
+        <a href="../../getting-started/" class="btn btn-neutral float-right" title="Running a Backtest">Next <span class="icon icon-circle-arrow-right"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <!-- Copyright etc -->
+  </div>
+
+  Built with <a href="https://www.mkdocs.org/">MkDocs</a> using a <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a> provided by <a href="https://readthedocs.org">Read the Docs</a>.
+</footer>
+          
+        </div>
+      </div>
+
+    </section>
+
+  </div>
+
+  <div class="rst-versions" role="note" aria-label="Versions">
+  <span class="rst-current-version" data-toggle="rst-current-version">
+    
+    
+      <span><a href="../v3/" style="color: #fcfcfc">&laquo; Previous</a></span>
+    
+    
+      <span><a href="../../getting-started/" style="color: #fcfcfc">Next &raquo;</a></span>
+    
+  </span>
+</div>
+    <script src="../../js/jquery-3.6.0.min.js"></script>
+    <script>var base_url = "../..";</script>
+    <script src="../../js/theme_extra.js"></script>
+    <script src="../../js/theme.js"></script>
+      <script src="../../search/main.js"></script>
+    <script>
+        jQuery(function () {
+            SphinxRtdTheme.Navigation.enable(true);
+        });
+    </script>
+
+</body>
+</html>

@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" >
+<head>
+    <meta charset="utf-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="author" content="Neha" />
+      <link rel="shortcut icon" href="../img/favicon.ico" />
+    <title>QX.FinLib API Reference - NIFTY Options Strategy</title>
+    <link rel="stylesheet" href="../css/theme.css" />
+    <link rel="stylesheet" href="../css/theme_extra.css" />
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/github.min.css" />
+    
+      <script>
+        // Current page data
+        var mkdocs_page_name = "QX.FinLib API Reference";
+        var mkdocs_page_input_path = "qx-finlib-api.md";
+        var mkdocs_page_url = null;
+      </script>
+    
+    <!--[if lt IE 9]>
+      <script src="../js/html5shiv.min.js"></script>
+    <![endif]-->
+      <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/highlight.min.js"></script>
+      <script>hljs.highlightAll();</script> 
+</head>
+
+<body class="wy-body-for-nav" role="document">
+
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side stickynav">
+    <div class="wy-side-scroll">
+      <div class="wy-side-nav-search">
+          <a href=".." class="icon icon-home"> NIFTY Options Strategy
+        </a><div role="search">
+  <form id ="rtd-search-form" class="wy-form" action="../search.html" method="get">
+      <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" title="Type search term here" />
+  </form>
+</div>
+      </div>
+
+      <div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="..">Home</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../project-overview/">About the Project</a>
+                </li>
+              </ul>
+              <p class="caption"><span class="caption-text">Strategies</span></p>
+              <ul>
+                  <li class="toctree-l1"><a class="reference internal" href="../strategies/">Overview</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../strategies/v1/">V1 — StrategyCalculate</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../strategies/v2/">V2 — StrategyCalculateV2</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../strategies/v3/">V3 — StrategyCalculateV3</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../strategies/v4/">V4 — StrategyCalculateV4</a>
+                  </li>
+              </ul>
+              <p class="caption"><span class="caption-text">Getting Started</span></p>
+              <ul class="current">
+                  <li class="toctree-l1"><a class="reference internal" href="../getting-started/">Running a Backtest</a>
+                  </li>
+                  <li class="toctree-l1 current"><a class="reference internal current" href="#">QX.FinLib API Reference</a>
+    <ul class="current">
+    <li class="toctree-l2"><a class="reference internal" href="#strategy-lifecycle-base-class-strategybase">Strategy lifecycle (base class StrategyBase)</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#placing-orders-optioncommandaccessor">Placing orders — OptionCommandAccessor</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#picking-which-option-to-trade">Picking which option to trade</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#reading-prices-positions">Reading prices &amp; positions</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#bars">Bars</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#series-compression-timedataseries">Series &amp; compression — TimeDataSeries</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#indicators">Indicators</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#reading-results-after-the-run-tsoptionsbtexecutor">Reading results after the run — TSOptionsBTExecutor</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#other-qxfinlib-types-used-by-the-program-data-layer">Other QX.FinLib types used by the program &amp; data layer</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#a-minimal-strategy-skeleton">A minimal strategy skeleton</a>
+    </li>
+    </ul>
+                  </li>
+              </ul>
+      </div>
+    </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap">
+      <nav class="wy-nav-top" role="navigation" aria-label="Mobile navigation menu">
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="..">NIFTY Options Strategy</a>
+        
+      </nav>
+      <div class="wy-nav-content">
+        <div class="rst-content"><div role="navigation" aria-label="breadcrumbs navigation">
+  <ul class="wy-breadcrumbs">
+    <li><a href=".." class="icon icon-home" aria-label="Docs"></a></li>
+          <li class="breadcrumb-item">Getting Started</li>
+      <li class="breadcrumb-item active">QX.FinLib API Reference</li>
+    <li class="wy-breadcrumbs-aside">
+    </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+            <div class="section" itemprop="articleBody">
+              
+                <h1 id="qxfinlib-api-reference">QX.FinLib API Reference</h1>
+<p>QX.FinLib is the library the backtests run on. As a strategy writer you never touch files
+or the network — everything goes through this API. Below are the exact members actually
+used in this repository, grouped by what they do.</p>
+<p>Two objects matter to every strategy:</p>
+<ol>
+<li>the base-class members that come with <code>StrategyBase</code> (<code>TimeDataSeries</code>, <code>CurrentIndex</code>,
+   <code>GetIndicator</code>, …), and</li>
+<li><code>OptionCommandAccessor</code>, the object you place orders through.</li>
+</ol>
+<h2 id="strategy-lifecycle-base-class-strategybase">Strategy lifecycle (base class <code>StrategyBase</code>)</h2>
+<p>Your class derives from <code>StrategyBase</code>. The engine calls it in order:</p>
+<table>
+<thead>
+<tr>
+<th>Member</th>
+<th>When / what it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>[StrategyAttribute("{GUID}", "InternalName", "Display Name", "Author")]</code></td>
+<td>Class attribute — registers the strategy so the engine can identify it.</td>
+</tr>
+<tr>
+<td><code>[Parameter("Name", Description=..., DefaultValue=...)]</code> on a field</td>
+<td>Declares a tunable input (compression, times, periods, …).</td>
+</tr>
+<tr>
+<td><code>protected override void Initialize()</code></td>
+<td>Optional — one-off setup (fetch extra data, e.g. VIX).</td>
+</tr>
+<tr>
+<td><code>protected override void OnStateChanged()</code></td>
+<td>Fires when the run becomes active — <strong>set up series and indicators here</strong>.</td>
+</tr>
+<tr>
+<td><code>public override void ProcessStrategy()</code></td>
+<td><strong>The main loop — called once per underlying bar.</strong></td>
+</tr>
+<tr>
+<td><code>TimeDataSeries</code></td>
+<td>The base 1-minute bar series for the whole test.</td>
+</tr>
+<tr>
+<td><code>TimeDataSeries[CurrentIndex]</code></td>
+<td>The bar currently being processed.</td>
+</tr>
+<tr>
+<td><code>CurrentIndex</code></td>
+<td>Index of the current bar.</td>
+</tr>
+<tr>
+<td><code>TimeNum(CurrentIndex)</code></td>
+<td>The current bar's time as an int — <code>091500</code> = 09:15.</td>
+</tr>
+<tr>
+<td><code>AddTimeDataSeries("3Min", 3)</code></td>
+<td>Registers a bar series compressed to N minutes for this strategy.</td>
+</tr>
+<tr>
+<td><code>GetIndicator("BB", series)</code></td>
+<td>Builds an indicator on a series (see <a href="#indicators">Indicators</a>).</td>
+</tr>
+<tr>
+<td><code>StrategyState</code> / <code>StrategyState.ActiveMode</code></td>
+<td>Lets you know the run is live.</td>
+</tr>
+<tr>
+<td><code>OptionCommandAccessor</code></td>
+<td>The object used for everything trade-related.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="placing-orders-optioncommandaccessor">Placing orders — <code>OptionCommandAccessor</code></h2>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>EnterShortAtMarket(option, qty, tag)</code></td>
+<td><strong>Sell</strong> an option (collect premium — the normal "option seller" trade).</td>
+</tr>
+<tr>
+<td><code>EnterLongAtMarket(option, qty, tag)</code></td>
+<td><strong>Buy</strong> an option.</td>
+</tr>
+<tr>
+<td><code>IncreaseShortAtMarket(option, qty, tag)</code></td>
+<td>Sell <strong>more</strong> of an option already held short (add-to-position).</td>
+</tr>
+<tr>
+<td><code>GoFlatAtMarket(option, reason)</code></td>
+<td><strong>Close one option's</strong> entire position.</td>
+</tr>
+<tr>
+<td><code>GoFlatAtMarket(option, price, reason)</code></td>
+<td>Same, with an explicit exit price (e.g. a stop level).</td>
+</tr>
+<tr>
+<td><code>SetPositionAtMarket(...)</code></td>
+<td>Absolute-position helper (only used in commented code here).</td>
+</tr>
+</tbody>
+</table>
+<p><code>qty</code> is the number of <strong>lots</strong> (NIFTY lot = 65). <code>tag</code> is a label that appears in the
+trade log.</p>
+<div class="admonition tip">
+<p class="admonition-title">Tip</p>
+<p>For options: <strong>EnterShort = you want the premium to fall</strong> (price decay, theta);
+<strong>EnterLong = you want the premium to rise</strong> (directional move).</p>
+</div>
+<h2 id="picking-which-option-to-trade">Picking which option to trade</h2>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>What it returns</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>GetOption(OptionType.CE, price, atDateTime, strikeOffset)</code></td>
+<td>The CE/PE at/nearest a strike; <code>strikeOffset</code> = <code>0</code> (ATM), <code>1</code> (OTM), <code>-1</code> (ITM).</td>
+</tr>
+<tr>
+<td><code>GetOptionFromStrikePrice(OptionType.CE, strike, atDateTime)</code></td>
+<td>The option at an exact strike.</td>
+</tr>
+<tr>
+<td><code>GetOptionByPremium(OptionType.PE, targetPremium, band, out actual)</code></td>
+<td>The option whose premium is near a ₹ target.</td>
+</tr>
+<tr>
+<td><code>GetNearestPremuimOption(OptionType, targetPremium, band, out actual)</code></td>
+<td>Same idea (nearest premium).</td>
+</tr>
+<tr>
+<td><code>GetATMOptionPair(spot, atDateTime, offset, out call, out put)</code></td>
+<td>Both ATM strikes at once.</td>
+</tr>
+<tr>
+<td><code>GetStraddleOptionPair(spot, atDateTime, offset, out ce, out pe)</code></td>
+<td>Both legs of a straddle at once.</td>
+</tr>
+<tr>
+<td><code>GetOptionsInstrumentInfoAccessor()</code></td>
+<td>Backwards-compatible lookups (also exposes ATM / strangle pair helpers).</td>
+</tr>
+<tr>
+<td><code>GetDaysToExpiry(option)</code></td>
+<td>Days left to expiry (0 = zero-DTE).</td>
+</tr>
+</tbody>
+</table>
+<p><code>OptionType</code> is <code>CE</code> (call) or <code>PE</code> (put).</p>
+<h2 id="reading-prices-positions">Reading prices &amp; positions</h2>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>What it returns</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>GetOptionsBarDataAtCurrentTime(option)</code></td>
+<td>The option's current bar (<code>IBarData</code>), latest values.</td>
+</tr>
+<tr>
+<td><code>GetOptionsBarDataAtCurrentIndex(option)</code></td>
+<td>The option's bar at the current index (older call).</td>
+</tr>
+<tr>
+<td><code>GetOptionsEntryPrice(option)</code></td>
+<td>The premium your position was filled at.</td>
+</tr>
+<tr>
+<td><code>GetOptionsOpenPositionCollection()</code></td>
+<td>Collection of all still-open option positions (use <code>.Count</code>).</td>
+</tr>
+<tr>
+<td><code>GetOpenPositionPAndL()</code></td>
+<td><strong>P&amp;L of currently open positions</strong> (in points).</td>
+</tr>
+<tr>
+<td><code>GetTodaysMTM()</code></td>
+<td>Today's <strong>mark-to-market</strong> P&amp;L (realised + open).</td>
+</tr>
+<tr>
+<td><code>Log("...")</code></td>
+<td>Write a line to the run log (also prints <code>Console.WriteLine</code> in places).</td>
+</tr>
+</tbody>
+</table>
+<div class="admonition note">
+<p class="admonition-title">P&amp;L units</p>
+<p>P&amp;L is reported in <strong>points</strong>. Money = points × lot size (65) × multiplier. The executor
+is configured here with <code>ContractMultiplier = 1</code>, so a −₹6000 daily cap means −₹6000.</p>
+</div>
+<h2 id="bars">Bars</h2>
+<p>What every bar (underlying or option) exposes:</p>
+<table>
+<thead>
+<tr>
+<th>Member</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>DateTimeDT</code></td>
+<td>Bar timestamp (date + time).</td>
+</tr>
+<tr>
+<td><code>Open</code> / <code>High</code> / <code>Low</code> / <code>Close</code></td>
+<td>OHLC prices.</td>
+</tr>
+<tr>
+<td><code>Volume</code></td>
+<td>Traded volume.</td>
+</tr>
+<tr>
+<td><code>OI</code></td>
+<td>Open interest (options).</td>
+</tr>
+<tr>
+<td><code>ToString()</code></td>
+<td>Prints the whole bar — handy for <code>Log($"BarData: {bar}")</code>.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="series-compression-timedataseries">Series &amp; compression — <code>TimeDataSeries</code></h2>
+<ul>
+<li><code>TimeDataSeries[i]</code> — indexed access to bars; <code>.Count</code> — number of bars.</li>
+<li><code>TimeDataSeries.CurrentIndex</code> — the series' own current bar index. The common pattern in
+  this repo is to use the <em>compressed</em> series for logic but the <em>base</em> series index for
+  time checks:</li>
+</ul>
+<p><code>csharp
+  IBarData bar3Min = _timeDataSeries3MinBar[_timeDataSeries.CurrentIndex]; // latest 3-min bar</code>
+- <code>TimeDataSeries.GetMinutesBarCompression(minutes, BarType)</code> — <strong>static</strong>; returns a
+  compressed view of a series at a larger timeframe (no new data needed).
+- <code>BarType.CandleStick</code> / <code>BarType.HeikinAshi</code> — the bar style; the main strategies run on
+  <strong>3-minute Heikin-Ashi</strong> views.
+- <code>AddBarData(dt, open, high, low, close, volume[, oi])</code> — used by the data layer to fill a
+  series (not something strategies normally call).</p>
+<h2 id="indicators">Indicators</h2>
+<p>Indicators are created with <code>GetIndicator(name, sourceSeries)</code>, configured with
+<code>SetFieldValue(...)</code>, and read with a <em>band</em> value or a datetime value.</p>
+<p><strong>Names used in this repo:</strong> <code>BB</code>, <code>Supertrend</code>, <code>LR</code>, <code>EMA</code>, <code>RSI</code>, <code>ATR</code>, <code>MACD</code>, <code>VWAP</code>,
+<code>WMA</code>, <code>SMA</code>.</p>
+<p><strong>Configuration fields (<code>SetFieldValue</code>):</strong></p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Applies to</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>LengthPeriod</code></td>
+<td>Most indicators (BB / Supertrend / LR / RSI / EMA / SMA / ATR / WMA).</td>
+</tr>
+<tr>
+<td><code>StdDev</code></td>
+<td>Bollinger Bands.</td>
+</tr>
+<tr>
+<td><code>Multiplier</code></td>
+<td>Supertrend (ATR multiplier).</td>
+</tr>
+<tr>
+<td><code>UpperDeviation</code> / <code>LowerDeviation</code></td>
+<td>Linear Regression channels.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Reading values:</strong></p>
+<pre><code class="language-csharp">// multi-band indicators → GetBandValue(bandName, index)
+double bbUpper = _bbIndicator.GetBandValue(&quot;UpperBand&quot;, CurrentIndex);
+double bbLower = _bbIndicator.GetBandValue(&quot;LowerBand&quot;, CurrentIndex);
+double bbMid   = _bbIndicator.GetBandValue(&quot;BB&quot;, CurrentIndex);
+double st      = _superTrendIndicator.GetBandValue(&quot;SuperTrend&quot;, CurrentIndex);
+double lrVal   = _lrIndicator.GetBandValue(&quot;LR&quot;, CurrentIndex);
+double lrUp    = _lrIndicator.GetBandValue(&quot;LRUpperChannel&quot;, CurrentIndex);
+double lrLo    = _lrIndicator.GetBandValue(&quot;LRLowerChannel&quot;, CurrentIndex);
+
+// single-value indicators → GetIndicatorValueAtDateTime(barTime)
+double rsi  = _rsiIndicator.GetIndicatorValueAtDateTime(bar.DateTimeDT);
+double vwap = _vwapIndicator.GetIndicatorValueAtDateTime(bar.DateTimeDT);
+</code></pre>
+<p>Indicators can also be <strong>chained</strong> — e.g. <code>GetIndicator("RSI", _ema3Min)</code> computes the RSI
+of the EMA series (used by <code>IndicatorBasedStrategyForSS.cs</code>).</p>
+<h2 id="reading-results-after-the-run-tsoptionsbtexecutor">Reading results after the run — <code>TSOptionsBTExecutor</code></h2>
+<p><code>BacktestingProgram.cs</code> holds the executor after <code>Run()</code> finishes:</p>
+<table>
+<thead>
+<tr>
+<th>Member</th>
+<th>What it returns</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>tsOptionsBTExecutor.CloseTradeDetails</code></td>
+<td>List of <code>CloseTradeDetail</code> — one per closed trade: <code>SymbolName</code>, <code>EntryPrice</code>, <code>ExitPrice</code>, <code>EnterTradeDate</code>, <code>ExitTradeDate</code>, <code>ProfitLoss</code>.</td>
+</tr>
+<tr>
+<td><code>tsOptionsBTExecutor.GetEquityDataSeries()</code></td>
+<td>Equity curve items (<code>EquityPrice</code>, <code>SignalName</code>).</td>
+</tr>
+<tr>
+<td><code>tsOptionsBTExecutor.GetPortfolioTradeStatisitcs().GetTradeStatistics()</code></td>
+<td><code>Dictionary&lt;string, double&gt;</code> — win %, profit factor, max drawdown, etc.</td>
+</tr>
+<tr>
+<td><code>tsOptionsBTExecutor.Log("...")</code></td>
+<td>Same logging as above.</td>
+</tr>
+<tr>
+<td><code>tsOptionsBTExecutor.EnableLog</code></td>
+<td>Toggle the verbose log.</td>
+</tr>
+</tbody>
+</table>
+<p>Executor config used here (<code>StrategyConfigData</code>): <code>InitialCapital = 50000</code>,
+<code>PyramidingType.Disallow</code>, max 1 position, <code>StopLossTriggerPoint.High_Low_Bar</code>,
+<code>OrderExecution.CurrentBar_Close</code> (your decisions on bar <em>N</em> fill at bar <em>N</em>'s close).</p>
+<h2 id="other-qxfinlib-types-used-by-the-program-data-layer">Other QX.FinLib types used by the program &amp; data layer</h2>
+<p>These are not strategy-facing, but appear in <code>BacktestingProgram.cs</code> and the data accessors:</p>
+<table>
+<thead>
+<tr>
+<th>Type / member</th>
+<th>Where / what it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>HistDataCacheManager.Instance.EnableCaching = true</code></td>
+<td>Turns on the on-disk historical data cache (the <code>bin/Debug/Cache</code> folder). With it, downloaded candles are reused on later runs.</td>
+</tr>
+<tr>
+<td><code>EquityInstrument(segment, segmentId, symbol, altSymbol, series, lotSize, tickSize)</code></td>
+<td>Wraps the traded underlying (NIFTY, lot 65) and is passed to the executor.</td>
+</tr>
+<tr>
+<td><code>InstrumentBase.CreateOptionsInstrumentFromName(segment, name, lotSize, tickSize)</code></td>
+<td>Builds an <code>OptionsInstrument</code> from an option's symbol string — how the data layer creates the option objects for every strike.</td>
+</tr>
+<tr>
+<td><code>OptionsInstrument</code></td>
+<td>The handle for one option (CE/PE at a strike/expiry); what you pass to orders and data reads.</td>
+</tr>
+<tr>
+<td><code>IBarData</code></td>
+<td>The bar interface — see <a href="#bars">Bars</a>.</td>
+</tr>
+<tr>
+<td><code>IndicatorBase</code></td>
+<td>The base class of every indicator returned by <code>GetIndicator(...)</code>.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="a-minimal-strategy-skeleton">A minimal strategy skeleton</h2>
+<pre><code class="language-csharp">using QX.FinLib.Common;
+using QX.FinLib.Data;
+using QX.FinLib.Data.TI;
+using QX.FinLib.Instrument;
+using QX.FinLib.TS.Strategy;
+
+namespace BackTestingProject
+{
+    [StrategyAttribute(&quot;{11111111-1111-1111-1111-111111111111}&quot;,
+        &quot;MyFirstStrategy&quot;, &quot;My First Strategy&quot;, &quot;Neha&quot;)]
+    internal class MyFirstStrategy : StrategyBase
+    {
+        [Parameter(&quot;Compression&quot;, Description = &quot;Minute Compression&quot;, DefaultValue = 3)]
+        private int Compression = 3;
+
+        private TimeDataSeries _series3Min;
+        private IndicatorBase _bb;
+
+        protected override void OnStateChanged()
+        {
+            if (StrategyState == StrategyState.ActiveMode)
+            {
+                _series3Min = AddTimeDataSeries(&quot;3Min&quot;, Compression);
+                _bb = GetIndicator(&quot;BB&quot;,
+                    TimeDataSeries.GetMinutesBarCompression(Compression * 60, BarType.HeikinAshi));
+                _bb.SetFieldValue(&quot;LengthPeriod&quot;, 20);
+                _bb.SetFieldValue(&quot;StdDev&quot;, 2.0);
+            }
+        }
+
+        public override void ProcessStrategy()
+        {
+            IBarData bar = TimeDataSeries[CurrentIndex];
+            int time = TimeNum(CurrentIndex);
+
+            double lower = _bb.GetBandValue(&quot;LowerBand&quot;, CurrentIndex);
+            if (bar.Close &lt; lower &amp;&amp; time &lt; 152000)
+            {
+                OptionsInstrument put =
+                    OptionCommandAccessor.GetOption(OptionType.PE, bar.Close, bar.DateTimeDT, 0);
+                OptionCommandAccessor.EnterShortAtMarket(put, 1, &quot;SELL PE below BB&quot;);
+            }
+        }
+    }
+}
+</code></pre>
+<p>To run it, change <code>new StrategyCalculateV3()</code> to <code>new MyFirstStrategy()</code> in
+<code>BacktestingProgram.cs</code> (line 64), then <a href="../getting-started/">build and run</a>.</p>
+              
+            </div>
+          </div><footer>
+    <div class="rst-footer-buttons" role="navigation" aria-label="Footer Navigation">
+        <a href="../getting-started/" class="btn btn-neutral float-left" title="Running a Backtest"><span class="icon icon-circle-arrow-left"></span> Previous</a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <!-- Copyright etc -->
+  </div>
+
+  Built with <a href="https://www.mkdocs.org/">MkDocs</a> using a <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a> provided by <a href="https://readthedocs.org">Read the Docs</a>.
+</footer>
+          
+        </div>
+      </div>
+
+    </section>
+
+  </div>
+
+  <div class="rst-versions" role="note" aria-label="Versions">
+  <span class="rst-current-version" data-toggle="rst-current-version">
+    
+    
+      <span><a href="../getting-started/" style="color: #fcfcfc">&laquo; Previous</a></span>
+    
+    
+  </span>
+</div>
+    <script src="../js/jquery-3.6.0.min.js"></script>
+    <script>var base_url = "..";</script>
+    <script src="../js/theme_extra.js"></script>
+    <script src="../js/theme.js"></script>
+      <script src="../search/main.js"></script>
+    <script>
+        jQuery(function () {
+            SphinxRtdTheme.Navigation.enable(true);
+        });
+    </script>
+
+</body>
+</html>

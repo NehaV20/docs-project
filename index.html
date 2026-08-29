@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" >
+<head>
+    <meta charset="utf-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="description" content="Docs for the NIFTY options backtesting project and its strategies" /><meta name="author" content="Neha" />
+      <link rel="shortcut icon" href="img/favicon.ico" />
+    <title>NIFTY Options Strategy</title>
+    <link rel="stylesheet" href="css/theme.css" />
+    <link rel="stylesheet" href="css/theme_extra.css" />
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/github.min.css" />
+    
+      <script>
+        // Current page data
+        var mkdocs_page_name = "Home";
+        var mkdocs_page_input_path = "index.md";
+        var mkdocs_page_url = null;
+      </script>
+    
+    <!--[if lt IE 9]>
+      <script src="js/html5shiv.min.js"></script>
+    <![endif]-->
+      <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/highlight.min.js"></script>
+      <script>hljs.highlightAll();</script> 
+</head>
+
+<body class="wy-body-for-nav" role="document">
+
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side stickynav">
+    <div class="wy-side-scroll">
+      <div class="wy-side-nav-search">
+          <a href="." class="icon icon-home"> NIFTY Options Strategy
+        </a><div role="search">
+  <form id ="rtd-search-form" class="wy-form" action="./search.html" method="get">
+      <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" title="Type search term here" />
+  </form>
+</div>
+      </div>
+
+      <div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul class="current">
+                <li class="toctree-l1 current"><a class="reference internal current" href="#">Home</a>
+    <ul class="current">
+    <li class="toctree-l2"><a class="reference internal" href="#about-this-project">About this project</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#project-layout">Project layout</a>
+    </li>
+    </ul>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="project-overview/">About the Project</a>
+                </li>
+              </ul>
+              <p class="caption"><span class="caption-text">Strategies</span></p>
+              <ul>
+                  <li class="toctree-l1"><a class="reference internal" href="strategies/">Overview</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="strategies/v1/">V1 — StrategyCalculate</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="strategies/v2/">V2 — StrategyCalculateV2</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="strategies/v3/">V3 — StrategyCalculateV3</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="strategies/v4/">V4 — StrategyCalculateV4</a>
+                  </li>
+              </ul>
+              <p class="caption"><span class="caption-text">Getting Started</span></p>
+              <ul>
+                  <li class="toctree-l1"><a class="reference internal" href="getting-started/">Running a Backtest</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="qx-finlib-api/">QX.FinLib API Reference</a>
+                  </li>
+              </ul>
+      </div>
+    </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap">
+      <nav class="wy-nav-top" role="navigation" aria-label="Mobile navigation menu">
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href=".">NIFTY Options Strategy</a>
+        
+      </nav>
+      <div class="wy-nav-content">
+        <div class="rst-content"><div role="navigation" aria-label="breadcrumbs navigation">
+  <ul class="wy-breadcrumbs">
+    <li><a href="." class="icon icon-home" aria-label="Docs"></a></li>
+      <li class="breadcrumb-item active">Home</li>
+    <li class="wy-breadcrumbs-aside">
+    </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+            <div class="section" itemprop="articleBody">
+              
+                <h1 id="nifty-options-strategy">NIFTY Options Strategy</h1>
+<h2 id="about-this-project">About this project</h2>
+<p>This is a small backtester I keep for NIFTY index options. It's a .NET Framework 4.7.2
+console app that takes historical 1-minute data, replays it bar by bar, lets a strategy
+place its buy and sell orders on those bars, simulates the option trades, and writes the
+result out to CSV files.</p>
+<p>The market machinery comes from Blitz's QX.FinLib library. The executor, the strategy base
+class and the indicators all live in a referenced DLL; what this repository actually holds
+is the main program, the data layer (a price API plus a local SQLite cache) and the
+strategy files themselves.</p>
+<p>I only actively track a small set of strategies at a time rather than the whole pile.
+Right now that set is the <strong>V1 / V2 / V3</strong> family: 3-minute Heikin-Ashi candles with
+Bollinger Bands, Supertrend and a Linear Regression channel, a daily direction picked from
+the candles, and a put or call sold (or, in V3, bought) accordingly. The folder still holds
+the ~40 experiments I went through along the way — straddle sellers, rolling straddles,
+OI/PCR ideas, pivot and VIX plays, indicator combos — but only the tracked family is
+written up here.</p>
+<p>Start with one of these:</p>
+<ul>
+<li><a href="project-overview/">How this project works</a> — the data flow, the engine, how
+  strategies are written, and what gets produced.</li>
+<li><a href="strategies/">Strategies</a> — step-by-step notes on V1, V2 and V3.</li>
+<li><a href="getting-started/">Getting started</a> — the API we use and how to build and run a
+  backtest.</li>
+</ul>
+<h2 id="project-layout">Project layout</h2>
+<pre><code>BackTestingProject/
+├── BacktestingProgram.cs        # entry point: backtest window + which strategy runs
+├── StrategyCalculate.cs         # V1 - sell the put on a bullish day, the call on a bearish one
+├── StrategyCalculateV2.cs       # V2 - V1 + trail-only re-entry + no fresh entries after 15:14
+├── StrategyCalculateV3.cs       # V3 - experimental buy-side variants
+├── OptionDataAccessorX2API.cs   # data layer: price API + SQLite cache -&gt; TimeDataSeries
+├── &lt;~40 more strategy files&gt;    # documented: only the V1/V2/V3 family
+├── BackTestingProject.csproj
+└── bin/Debug/                   # build output + OptionsCloseTradeDetails*.csv
+</code></pre>
+<p>The MkDocs documentation itself lives in the sibling folder
+<code>C:\QuantXpress\BackTesting\docs-project\</code>.</p>
+              
+            </div>
+          </div><footer>
+    <div class="rst-footer-buttons" role="navigation" aria-label="Footer Navigation">
+        <a href="project-overview/" class="btn btn-neutral float-right" title="About the Project">Next <span class="icon icon-circle-arrow-right"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <!-- Copyright etc -->
+  </div>
+
+  Built with <a href="https://www.mkdocs.org/">MkDocs</a> using a <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a> provided by <a href="https://readthedocs.org">Read the Docs</a>.
+</footer>
+          
+        </div>
+      </div>
+
+    </section>
+
+  </div>
+
+  <div class="rst-versions" role="note" aria-label="Versions">
+  <span class="rst-current-version" data-toggle="rst-current-version">
+    
+    
+    
+      <span><a href="project-overview/" style="color: #fcfcfc">Next &raquo;</a></span>
+    
+  </span>
+</div>
+    <script src="js/jquery-3.6.0.min.js"></script>
+    <script>var base_url = ".";</script>
+    <script src="js/theme_extra.js"></script>
+    <script src="js/theme.js"></script>
+      <script src="search/main.js"></script>
+    <script>
+        jQuery(function () {
+            SphinxRtdTheme.Navigation.enable(true);
+        });
+    </script>
+
+</body>
+</html>
+
+<!--
+MkDocs version : 1.6.1
+Build Date UTC : 2026-08-29 02:59:37.423572+00:00
+-->
